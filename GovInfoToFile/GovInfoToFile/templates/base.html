@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}政务信息采集系统{% endblock %}</title>
+    <meta name="description" content="智能政务信息采集与分析平台">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if session.get('user_id') %}
+    <!-- App Container with Sidebar -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="/" class="logo">
+                    <div class="logo-icon">🏛️</div>
+                    <span>智慧瞭望</span>
+                </a>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="/" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                            <span class="nav-icon">📊</span>
+                            <span>仪表盘</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/data_warehouse" class="nav-link {% if request.endpoint == 'data_warehouse' %}active{% endif %}">
+                            <span class="nav-icon">🗄️</span>
+                            <span>数据仓库</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="/ai_report" class="nav-link {% if request.endpoint == 'ai_report' %}active{% endif %}">
+                            <span class="nav-icon">📝</span>
+                            <span>AI报告</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: var(--spacing-lg); border-top: 1px solid var(--border-color);">
+                <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-md); padding: var(--spacing-sm);">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); display: flex; align-items: center; justify-content: center; font-weight: 700; color: white;">
+                        {{ session.get('username', 'U')[0].upper() }}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 600; color: var(--text-primary);">{{ session.get('username', 'User') }}</div>
+                        <div style="font-size: var(--font-size-xs); color: var(--text-secondary);">管理员</div>
+                    </div>
+                </div>
+                <a href="/logout" class="btn btn-secondary" style="width: 100%;">
+                    <span>🚪</span>
+                    <span>退出登录</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+        <span style="font-size: 1.5rem;">🌓</span>
+    </button>
+    {% else %}
+    <!-- Login Page Content -->
+    {% block login_content %}{% endblock %}
+    {% endif %}
+    
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

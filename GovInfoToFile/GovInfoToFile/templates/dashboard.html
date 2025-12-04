@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 政务信息采集系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div style="margin-bottom: var(--spacing-xl);">
+        <h1
+            style="font-size: var(--font-size-3xl); font-weight: 800; color: var(--text-primary); margin-bottom: var(--spacing-xs);">
+            仪表盘
+        </h1>
+        <p style="color: var(--text-secondary);">欢迎回来，{{ username }}！开始您的信息采集工作</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card fade-in">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-title">总数据量</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                    <div class="stat-change">+12% 本月</div>
+                </div>
+                <div class="stat-icon blue">📊</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-title">今日新增</div>
+                    <div class="stat-value" id="stat-today">0</div>
+                    <div class="stat-change">实时更新</div>
+                </div>
+                <div class="stat-icon green">📈</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-title">关键词数</div>
+                    <div class="stat-value" id="stat-keywords">0</div>
+                    <div class="stat-change">+5 本周</div>
+                </div>
+                <div class="stat-icon purple">🔍</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-container fade-in" style="animation-delay: 0.3s;">
+        <h2
+            style="font-size: var(--font-size-xl); font-weight: 700; margin-bottom: var(--spacing-md); color: var(--text-primary);">
+            🔎 智能搜索
+        </h2>
+        <form id="search-form" class="search-form">
+            <input type="text" id="search-input" class="search-input" placeholder="输入关键词搜索政务信息..." required>
+            <button type="submit" class="btn btn-primary btn-lg">
+                <span>搜索</span>
+            </button>
+        </form>
+
+        <div style="margin-top: var(--spacing-md); display: flex; gap: var(--spacing-sm); align-items: center;">
+            <button id="batch-save-btn" class="btn btn-success" disabled>
+                批量保存 (0)
+            </button>
+            <span style="color: var(--text-secondary); font-size: var(--font-size-sm);">
+                💡 提示: 勾选结果后可批量保存
+            </span>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div id="search-results" style="margin-top: var(--spacing-lg); display: grid; gap: var(--spacing-md);">
+        <div class="card" style="text-align: center; padding: var(--spacing-xl); color: var(--text-secondary);">
+            <div style="font-size: 3rem; margin-bottom: var(--spacing-md);">🔍</div>
+            <h3 style="font-size: var(--font-size-xl); margin-bottom: var(--spacing-sm); color: var(--text-primary);">
+                开始搜索
+            </h3>
+            <p>输入关键词，从百度和雅安政府网站获取最新政务信息</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load initial stats
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/data_warehouse?page=1');
+            const data = await response.json();
+            if (data.success && data.stats) {
+                updateStats(data.stats);
+            }
+        } catch (error) {
+            console.error('Failed to load stats:', error);
+        }
+    });
+</script>
+{% endblock %}

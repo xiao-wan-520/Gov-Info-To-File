@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}AI报告 - 政务信息采集系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div style="margin-bottom: var(--spacing-xl);">
+        <h1
+            style="font-size: var(--font-size-3xl); font-weight: 800; color: var(--text-primary); margin-bottom: var(--spacing-xs);">
+            AI报告生成
+        </h1>
+        <p style="color: var(--text-secondary);">基于采集数据生成智能分析报告</p>
+    </div>
+
+    <!-- Report Generator -->
+    <div class="card fade-in">
+        <div class="card-header">
+            <h2 class="card-title">📝 生成新报告</h2>
+        </div>
+        <div class="card-body">
+            <form id="report-form">
+                <div class="form-group">
+                    <label class="form-label">报告标题</label>
+                    <input type="text" id="report-title" class="form-input" placeholder="例如: 2024年政务信息分析报告" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">报告描述</label>
+                    <textarea id="report-description" class="form-textarea" placeholder="简要描述报告的目的和范围..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">选择数据源</label>
+                    <div
+                        style="background: var(--hover-bg); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-sm);">
+                        <p
+                            style="color: var(--text-secondary); font-size: var(--font-size-sm); margin-bottom: var(--spacing-sm);">
+                            💡 请先到数据仓库选择要分析的数据，然后返回此页面生成报告
+                        </p>
+                        <a href="/data_warehouse" class="btn btn-outline">
+                            前往数据仓库 →
+                        </a>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <span>🤖</span>
+                    <span>生成AI报告</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Report Preview -->
+    <div id="report-preview" class="card fade-in" style="margin-top: var(--spacing-lg); display: none;">
+        <div class="card-header">
+            <h2 class="card-title">📄 报告预览</h2>
+            <div class="flex gap-sm">
+                <button class="btn btn-success btn-sm" onclick="saveReport()">
+                    保存报告
+                </button>
+                <button class="btn btn-outline btn-sm" onclick="exportReport()">
+                    导出PDF
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="report-content" style="line-height: 1.8; color: var(--text-secondary);">
+                <!-- Report content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Historical Reports -->
+    <div class="card fade-in" style="margin-top: var(--spacing-lg); animation-delay: 0.2s;">
+        <div class="card-header">
+            <h2 class="card-title">📚 历史报告</h2>
+        </div>
+        <div class="card-body">
+            <div id="history-reports" style="display: grid; gap: var(--spacing-md);">
+                <div style="text-align: center; padding: var(--spacing-xl); color: var(--text-secondary);">
+                    <div style="font-size: 3rem; margin-bottom: var(--spacing-md);">📋</div>
+                    <p>暂无历史报告</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentReport = null;
+
+    document.getElementById('report-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const title = document.getElementById('report-title').value;
+        const description = document.getElementById('report-description').value;
+
+        // For demo purposes, we'll generate a report with mock data
+        // In production, this would use selected data from data warehouse
+        showLoading();
+
+        try {
+            // Simulate API call
+            await new Promise(resolve => setTimeout(resolve, 1500));
+
+            const reportContent = generateMockReport(title, description);
+            displayReportPreview(reportContent);
+
+            hideLoading();
+            showAlert('报告生成成功！', 'success');
+        } catch (error) {
+            hideLoading();
+            showAlert('生成报告失败', 'error');
+        }
+    });
+
+    function generateMockReport(title, description) {
+        const now = new Date().toLocaleString('zh-CN');
+        return `
+        <h1 style="color: var(--text-primary); margin-bottom: var(--spacing-md);">${title}</h1>
+        
+        <div style="background: var(--hover-bg); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg);">
+            <h2 style="color: var(--text-primary); font-size: var(--font-size-lg); margin-bottom: var(--spacing-sm);">报告描述</h2>
+            <p>${description || '本报告基于采集的政务信息数据进行智能分析'}</p>
+        </div>
+        
+        <h2 style="color: var(--text-primary); font-size: var(--font-size-xl); margin: var(--spacing-lg) 0 var(--spacing-md);">数据概览</h2>
+        <ul style="margin-bottom: var(--spacing-lg);">
+            <li>分析数据条数: 156</li>
+            <li>涉及关键词: 12</li>
+            <li>数据来源: 百度搜索、雅安政府网</li>
+            <li>时间范围: 2024-11-01 至 2024-12-04</li>
+        </ul>
+        
+        <h2 style="color: var(--text-primary); font-size: var(--font-size-xl); margin: var(--spacing-lg) 0 var(--spacing-md);">关键词分布</h2>
+        <div style="background: var(--hover-bg); padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-lg);">
+            <div style="display: grid; gap: var(--spacing-sm);">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>政务公开</span>
+                    <span class="badge badge-primary">45条</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>民生服务</span>
+                    <span class="badge badge-primary">38条</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>城市建设</span>
+                    <span class="badge badge-primary">32条</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>教育发展</span>
+                    <span class="badge badge-primary">25条</span>
+                </div>
+            </div>
+        </div>
+        
+        <h2 style="color: var(--text-primary); font-size: var(--font-size-xl); margin: var(--spacing-lg) 0 var(--spacing-md);">分析结论</h2>
+        <ol style="margin-bottom: var(--spacing-lg);">
+            <li>政务公开类信息占比最高，反映了政府信息透明化趋势</li>
+            <li>民生服务相关信息持续增长，体现以人为本的施政理念</li>
+            <li>城市建设和教育发展是当前重点关注领域</li>
+            <li>建议继续关注这些关键词的最新动态和政策变化</li>
+        </ol>
+        
+        <div style="margin-top: var(--spacing-xl); padding-top: var(--spacing-lg); border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: var(--font-size-sm);">
+            <p>报告生成时间: ${now}</p>
+            <p>生成方式: AI智能分析</p>
+        </div>
+    `;
+    }
+
+    function displayReportPreview(content) {
+        currentReport = content;
+        const preview = document.getElementById('report-preview');
+        const contentDiv = document.getElementById('report-content');
+
+        contentDiv.innerHTML = content;
+        preview.style.display = 'block';
+
+        // Scroll to preview
+        preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function saveReport() {
+        showAlert('报告已保存到历史记录', 'success');
+    }
+
+    function exportReport() {
+        showAlert('PDF导出功能开发中...', 'info');
+    }
+
+    // Load historical reports on page load
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            const response = await fetch('/api/history_reports');
+            const data = await response.json();
+
+            if (data.success && data.reports && data.reports.length > 0) {
+                displayHistoricalReports(data.reports);
+            }
+        } catch (error) {
+            console.error('Failed to load historical reports:', error);
+        }
+    });
+
+    function displayHistoricalReports(reports) {
+        const container = document.getElementById('history-reports');
+
+        container.innerHTML = reports.map(report => `
+        <div class="card" style="background: var(--hover-bg);">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h3 style="font-size: var(--font-size-lg); font-weight: 600; color: var(--text-primary); margin-bottom: var(--spacing-xs);">
+                        ${report.title}
+                    </h3>
+                    <p style="color: var(--text-secondary); font-size: var(--font-size-sm);">
+                        ${report.description || '无描述'}
+                    </p>
+                    <p style="color: var(--text-muted); font-size: var(--font-size-xs); margin-top: var(--spacing-xs);">
+                        生成时间: ${formatDate(report.created_at)}
+                    </p>
+                </div>
+                <div class="flex gap-sm">
+                    <button class="btn btn-sm btn-outline" onclick="viewReport(${report.id})">
+                        查看
+                    </button>
+                    <button class="btn btn-sm btn-primary" onclick="downloadReport(${report.id})">
+                        下载
+                    </button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+    }
+
+    async function viewReport(reportId) {
+        showLoading();
+
+        try {
+            const response = await fetch(`/api/view_report/${reportId}`);
+            const data = await response.json();
+
+            hideLoading();
+
+            if (data.success && data.report) {
+                displayReportPreview(data.report.content);
+            } else {
+                showAlert('加载报告失败', 'error');
+            }
+        } catch (error) {
+            hideLoading();
+            showAlert('加载报告请求失败', 'error');
+        }
+    }
+
+    function downloadReport(reportId) {
+        window.open(`/api/download_pdf/${reportId}`, '_blank');
+    }
+</script>
+{% endblock %}

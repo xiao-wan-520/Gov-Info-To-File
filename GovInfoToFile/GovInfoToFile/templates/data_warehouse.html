@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}数据仓库 - 政务信息采集系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div style="margin-bottom: var(--spacing-xl);">
+        <h1
+            style="font-size: var(--font-size-3xl); font-weight: 800; color: var(--text-primary); margin-bottom: var(--spacing-xs);">
+            数据仓库
+        </h1>
+        <p style="color: var(--text-secondary);">管理和查看所有已保存的政务信息数据</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card fade-in">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-title">总数据量</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <div class="stat-icon blue">🗄️</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in" style="animation-delay: 0.1s;">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-title">今日新增</div>
+                    <div class="stat-value" id="stat-today">0</div>
+                </div>
+                <div class="stat-icon green">📈</div>
+            </div>
+        </div>
+
+        <div class="stat-card fade-in" style="animation-delay: 0.2s;">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-title">关键词数</div>
+                    <div class="stat-value" id="stat-keywords">0</div>
+                </div>
+                <div class="stat-icon purple">🏷️</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card fade-in" style="animation-delay: 0.3s; margin-bottom: var(--spacing-lg);">
+        <h2
+            style="font-size: var(--font-size-xl); font-weight: 700; margin-bottom: var(--spacing-md); color: var(--text-primary);">
+            🔍 筛选条件
+        </h2>
+        <form id="filter-form"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--spacing-md);">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">关键词</label>
+                <input type="text" id="filter-keyword" class="form-input" placeholder="搜索关键词或标题">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">开始日期</label>
+                <input type="date" id="filter-start-date" class="form-input">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">结束日期</label>
+                <input type="date" id="filter-end-date" class="form-input">
+            </div>
+            <div style="display: flex; align-items: flex-end; gap: var(--spacing-sm);">
+                <button type="submit" class="btn btn-primary">应用筛选</button>
+                <button type="button" class="btn btn-secondary" onclick="resetFilters()">重置</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="card fade-in" style="animation-delay: 0.4s; margin-bottom: var(--spacing-md);">
+        <div class="flex justify-between items-center">
+            <div class="flex gap-sm">
+                <button class="btn btn-danger" onclick="deleteSelected()">
+                    <span>🗑️</span>
+                    <span>删除选中</span>
+                </button>
+                <button class="btn btn-success" onclick="exportToCSV()">
+                    <span>📥</span>
+                    <span>导出CSV</span>
+                </button>
+            </div>
+            <div style="color: var(--text-secondary); font-size: var(--font-size-sm);">
+                <span id="selected-count">已选择 0 项</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card fade-in" style="animation-delay: 0.5s;">
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th style="width: 50px;">
+                            <input type="checkbox" id="select-all" onchange="toggleSelectAll()">
+                        </th>
+                        <th>关键词</th>
+                        <th>标题</th>
+                        <th>链接</th>
+                        <th>采集时间</th>
+                        <th style="width: 120px;">操作</th>
+                    </tr>
+                </thead>
+                <tbody id="data-table-body">
+                    <tr>
+                        <td colspan="6" class="text-center" style="padding: 2rem;">
+                            <div class="spinner" style="margin: 0 auto;"></div>
+                            <p style="margin-top: var(--spacing-md); color: var(--text-secondary);">加载中...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div id="pagination" class="pagination" style="margin-top: var(--spacing-lg);">
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedDataIds = new Set();
+
+    function toggleSelectAll() {
+        const selectAll = document.getElementById('select-all');
+        const checkboxes = document.querySelectorAll('.data-checkbox');
+
+        checkboxes.forEach(cb => {
+            cb.checked = selectAll.checked;
+            const id = parseInt(cb.dataset.id);
+            if (selectAll.checked) {
+                selectedDataIds.add(id);
+            } else {
+                selectedDataIds.delete(id);
+            }
+        });
+
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const countEl = document.getElementById('selected-count');
+        if (countEl) {
+            countEl.textContent = `已选择 ${selectedDataIds.size} 项`;
+        }
+    }
+
+    // Update checkbox change handler
+    document.addEventListener('change', (e) => {
+        if (e.target.classList.contains('data-checkbox')) {
+            const id = parseInt(e.target.dataset.id);
+            if (e.target.checked) {
+                selectedDataIds.add(id);
+            } else {
+                selectedDataIds.delete(id);
+            }
+            updateSelectedCount();
+        }
+    });
+
+    async function deleteSelected() {
+        if (selectedDataIds.size === 0) {
+            showAlert('请先选择要删除的数据', 'warning');
+            return;
+        }
+
+        if (!confirm(`确定要删除选中的 ${selectedDataIds.size} 条数据吗？`)) {
+            return;
+        }
+
+        try {
+            const data = await apiRequest('/api/data_warehouse/delete_selected', {
+                method: 'POST',
+                body: JSON.stringify({ ids: Array.from(selectedDataIds) })
+            });
+
+            if (data.success) {
+                showAlert(data.message, 'success');
+                selectedDataIds.clear();
+                updateSelectedCount();
+                loadDataWarehouse();
+            } else {
+                showAlert(data.message || '删除失败', 'error');
+            }
+        } catch (error) {
+            showAlert('删除请求失败', 'error');
+        }
+    }
+
+    async function exportToCSV() {
+        showAlert('CSV导出功能开发中...', 'info');
+    }
+
+    function resetFilters() {
+        document.getElementById('filter-keyword').value = '';
+        document.getElementById('filter-start-date').value = '';
+        document.getElementById('filter-end-date').value = '';
+        loadDataWarehouse();
+    }
+
+    // Filter form submission
+    document.getElementById('filter-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const filters = {
+            keyword: document.getElementById('filter-keyword').value,
+            start_date: document.getElementById('filter-start-date').value,
+            end_date: document.getElementById('filter-end-date').value
+        };
+        loadDataWarehouse(1, filters);
+    });
+</script>
+{% endblock %}

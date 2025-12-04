@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}登录 - 政务信息采集系统{% endblock %}
+
+{% block login_content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <div class="logo-icon" style="margin: 0 auto var(--spacing-md);">🏛️</div>
+            <h1 class="login-title">智慧瞭望</h1>
+            <p class="login-subtitle">政务信息智能采集与分析平台</p>
+        </div>
+
+        {% if get_flashed_messages() %}
+        <div class="alert alert-error">
+            <span>✕</span>
+            <span>{{ get_flashed_messages()[0] }}</span>
+        </div>
+        {% endif %}
+
+        <form method="POST" action="/login">
+            <div class="form-group">
+                <label class="form-label" for="username">用户名</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="请输入用户名" required
+                    autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="请输入密码" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: var(--spacing-md);">
+                <span>🔐</span>
+                <span>登录系统</span>
+            </button>
+        </form>
+
+        <div
+            style="margin-top: var(--spacing-lg); padding-top: var(--spacing-lg); border-top: 1px solid var(--border-color); text-align: center; color: var(--text-secondary); font-size: var(--font-size-sm);">
+            <p>默认账号: admin / admin888</p>
+        </div>
+    </div>
+
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+        <span style="font-size: 1.5rem;">🌓</span>
+    </button>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}
